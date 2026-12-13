@@ -7,10 +7,16 @@
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0d1117; color: #e6edf3; display: grid; place-items: center; min-height: 100vh; padding: 24px; box-sizing: border-box; }
-    .card { max-width: 640px; width: 100%; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 36px; box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
-    h1 { margin: 0 0 12px; font-size: 2rem; }
-    p { color: #8b949e; line-height: 1.65; margin: 0 0 24px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .card { max-width: 680px; width: 100%; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 36px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 2rem; }
+    .lang-switch { display: inline-flex; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; background: #0d1117; }
+    .lang-btn { background: transparent; color: #8b949e; border: none; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .lang-btn.active { background: #238636; color: #ffffff; }
+    p { color: #8b949e; line-height: 1.7; margin: 0 0 24px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .badge { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; background: #21262d; border: 1px solid #30363d; color: #c9d1d9; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
     .btn { display: inline-block; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; }
     .btn-primary { background: #238636; color: #ffffff; }
     .btn-primary:hover { background: #2ea043; }
@@ -18,20 +24,62 @@
     .btn-secondary:hover { background: #30363d; }
     .meta { font-size: 0.9rem; color: #8b949e; border-top: 1px solid #30363d; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 16px; }
     .meta a { color: #58a6ff; text-decoration: none; }
+    .meta a:hover { text-decoration: underline; }
+    [data-lang] { display: none; }
+    body.lang-zh [data-lang="zh"] { display: inline; }
+    body.lang-en [data-lang="en"] { display: inline; }
+    body.lang-zh p[data-lang="zh"], body.lang-en p[data-lang="en"] { display: block; }
   </style>
 </head>
-<body>
+<body class="lang-zh">
   <main class="card">
-    <h1>Cedryu Controller</h1>
-    <p>以 Rust 開發的 Windows x64（GNU 靜態連結）控制器應用程式，採 GNU GPL-3.0 自由軟體授權釋出。</p>
+    <div class="header">
+      <h1>Cedryu Controller</h1>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="btn-zh" type="button">繁體中文</button>
+        <button class="lang-btn" id="btn-en" type="button">English</button>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge">Rust</span>
+      <span class="badge">Windows x64 (GNU Static)</span>
+      <span class="badge">GNU GPL-3.0-or-later</span>
+    </div>
+    <p data-lang="zh">以 Rust 開發的 Windows x64 向量控制器應用程式（Vector Controller UI），採用 <code>x86_64-pc-windows-gnu</code> 靜態連結編譯，解壓縮即可獨立執行，並採 GNU GPL-3.0 自由軟體授權釋出。</p>
+    <p data-lang="en">A Windows x64 vector controller application (Vector Controller UI) written in Rust and statically linked against <code>x86_64-pc-windows-gnu</code> for standalone portable execution under the GNU GPL-3.0 license.</p>
     <div class="actions">
-      <a class="btn btn-primary" href="https://github.com/cedryu-dev/cedryu-controller/releases/latest">下載最新 Windows x64 發布版 (.zip)</a>
-      <a class="btn btn-secondary" href="https://github.com/cedryu-dev/cedryu-controller">檢視 GitHub 原始碼</a>
+      <a class="btn btn-primary" href="https://github.com/cedryu-dev/cedryu-controller/releases/latest">
+        <span data-lang="zh">下載最新 Windows x64 發布版 (.zip)</span>
+        <span data-lang="en">Download Latest Windows x64 (.zip)</span>
+      </a>
+      <a class="btn btn-secondary" href="https://github.com/cedryu-dev/cedryu-controller">
+        <span data-lang="zh">檢視 GitHub 原始碼</span>
+        <span data-lang="en">View Source on GitHub</span>
+      </a>
+      <a class="btn btn-secondary" href="https://github.com/cedryu-dev/cedryu-controller/blob/main/SPEC.md">
+        <span data-lang="zh">技術規格 (SPEC)</span>
+        <span data-lang="en">Specification (SPEC)</span>
+      </a>
     </div>
     <div class="meta">
-      <span>授權條款：<a href="https://github.com/cedryu-dev/cedryu-controller/blob/main/LICENSE">GNU GPL-3.0</a></span>
-      <span>第三方聲明：<a href="https://github.com/cedryu-dev/cedryu-controller/blob/main/THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a></span>
+      <span><span data-lang="zh">授權條款：</span><span data-lang="en">License: </span><a href="https://github.com/cedryu-dev/cedryu-controller/blob/main/LICENSE">GNU GPL-3.0</a></span>
+      <span><span data-lang="zh">第三方聲明：</span><span data-lang="en">Third-Party Notices: </span><a href="https://github.com/cedryu-dev/cedryu-controller/blob/main/THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a></span>
     </div>
   </main>
+  <script>
+    const btnZh = document.getElementById("btn-zh");
+    const btnEn = document.getElementById("btn-en");
+    function setLang(lang) {
+      document.body.className = "lang-" + lang;
+      document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+      btnZh.classList.toggle("active", lang === "zh");
+      btnEn.classList.toggle("active", lang === "en");
+    }
+    btnZh.addEventListener("click", () => setLang("zh"));
+    btnEn.addEventListener("click", () => setLang("en"));
+    if (navigator.language && !navigator.language.toLowerCase().startsWith("zh")) {
+      setLang("en");
+    }
+  </script>
 </body>
 </html>
