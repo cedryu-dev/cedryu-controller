@@ -316,9 +316,12 @@ impl CoreService {
             }
         };
 
-        let dx = (apply_dz(input.right_stick.x) * sens).round() as i32;
-        let dy = (-apply_dz(input.right_stick.y) * sens).round() as i32;
-        let wheel = if input.buttons.contains(Button::DpadUp) {
+        let dx = (apply_dz(input.left_stick.x) * sens).round() as i32;
+        let dy = (-apply_dz(input.left_stick.y) * sens).round() as i32;
+        let rs_wheel = (apply_dz(input.right_stick.y) * 30.0).round() as i32;
+        let wheel = if rs_wheel != 0 {
+            rs_wheel
+        } else if input.buttons.contains(Button::DpadUp) {
             30
         } else if input.buttons.contains(Button::DpadDown) {
             -30
