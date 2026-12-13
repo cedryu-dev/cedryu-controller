@@ -1,84 +1,1389 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cedryu Controller — Windows x64 GNU</title>
+  <title>Cedryu Controller — 精準桌面手把控制引擎 | Windows x64</title>
+  <meta name="description" content="Cedryu Controller 是以 Rust 打造的 Windows x64 向量控制器應用程式。預設左搖桿移動游標、右搖桿控制滾輪，單一靜態執行檔免安裝依賴，採 GNU GPL-3.0 授權釋出。" />
+  <meta name="keywords" content="Cedryu Controller, Rust, Gamepad to Mouse, Windows x64, GNU GPL-3.0, Controller Mapper, 左搖桿鼠標, 右搖桿滾輪" />
+  <meta property="og:title" content="Cedryu Controller — Precision Gamepad Control for Windows" />
+  <meta property="og:description" content="Left Stick cursor precision. Right Stick smooth scrolling. Statically linked Rust binary with zero runtime dependencies." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cedryu-dev.github.io/cedryu-controller/" />
   <style>
-    :root { color-scheme: dark; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0d1117; color: #e6edf3; display: grid; place-items: center; min-height: 100vh; padding: 24px; box-sizing: border-box; }
-    .card { max-width: 680px; width: 100%; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 36px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 2rem; }
-    .lang-switch { display: inline-flex; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; background: #0d1117; }
-    .lang-btn { background: transparent; color: #8b949e; border: none; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-    .lang-btn.active { background: #238636; color: #ffffff; }
-    p { color: #8b949e; line-height: 1.7; margin: 0 0 24px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-    .badge { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; background: #21262d; border: 1px solid #30363d; color: #c9d1d9; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
-    .btn { display: inline-block; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; }
-    .btn-primary { background: #238636; color: #ffffff; }
-    .btn-primary:hover { background: #2ea043; }
-    .btn-secondary { background: #21262d; color: #c9d1d9; border: 1px solid #30363d; }
-    .btn-secondary:hover { background: #30363d; }
-    .meta { font-size: 0.9rem; color: #8b949e; border-top: 1px solid #30363d; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 16px; }
-    .meta a { color: #58a6ff; text-decoration: none; }
-    .meta a:hover { text-decoration: underline; }
+    :root {
+      --bg-pure: #000000;
+      --bg-elevated: #0b0b0e;
+      --bg-card: #141418;
+      --bg-card-hover: #1a1a20;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-highlight: rgba(255, 255, 255, 0.18);
+      --text-primary: #f5f5f7;
+      --text-secondary: #86868b;
+      --text-tertiary: #6e6e73;
+      --accent-blue: #2997ff;
+      --accent-blue-hover: #0077ed;
+      --accent-green: #30d158;
+      --accent-purple: #bf5af2;
+      --accent-amber: #ffd60a;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang TC", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-pure);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-pure);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Language Visibility Control */
     [data-lang] { display: none; }
     body.lang-zh [data-lang="zh"] { display: inline; }
     body.lang-en [data-lang="en"] { display: inline; }
-    body.lang-zh p[data-lang="zh"], body.lang-en p[data-lang="en"] { display: block; }
+    body.lang-zh .block-zh { display: block; }
+    body.lang-en .block-en { display: block; }
+    body.lang-zh .flex-zh { display: flex; }
+    body.lang-en .flex-en { display: flex; }
+
+    /* Sticky Glass Navigation */
+    .nav-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      z-index: 1000;
+      background: rgba(11, 11, 14, 0.72);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background 0.3s ease;
+    }
+
+    .nav-inner {
+      max-width: 1080px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-version {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: rgba(245, 245, 247, 0.8);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+    }
+
+    .lang-pill button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-apple);
+    }
+
+    .lang-pill button.active {
+      background: var(--text-primary);
+      color: var(--bg-pure);
+    }
+
+    .nav-cta {
+      background: var(--accent-blue);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    /* Container & Reveal Animations */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s var(--ease-apple), transform 0.85s var(--ease-apple);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      padding: 136px 24px 96px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 820px;
+      height: 460px;
+      background: radial-gradient(ellipse at center, rgba(41, 151, 255, 0.22) 0%, rgba(191, 90, 242, 0.08) 45%, rgba(0, 0, 0, 0) 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--accent-blue);
+      margin-bottom: 16px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(41, 151, 255, 0.1);
+      border: 1px solid rgba(41, 151, 255, 0.24);
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.6rem, 6vw, 4.75rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      margin-bottom: 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #c7c7cc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: clamp(1.1rem, 2.2vw, 1.42rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      max-width: 660px;
+      margin: 0 auto 36px;
+      line-height: 1.5;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 56px;
+    }
+
+    .btn-apple-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 500;
+      padding: 14px 28px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      transition: all 0.25s var(--ease-apple);
+      box-shadow: 0 8px 24px rgba(41, 151, 255, 0.3);
+    }
+
+    .btn-apple-primary:hover {
+      background: var(--accent-blue-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 32px rgba(41, 151, 255, 0.42);
+    }
+
+    .btn-apple-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent-blue);
+      font-size: 17px;
+      font-weight: 500;
+      padding: 14px 26px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-decoration: none;
+      transition: all 0.25s var(--ease-apple);
+    }
+
+    .btn-apple-secondary:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Interactive Controller Stage */
+    .stage-wrapper {
+      position: relative;
+      max-width: 920px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(28, 28, 34, 0.85) 0%, rgba(14, 14, 18, 0.96) 100%);
+      border: 1px solid var(--border-highlight);
+      border-radius: var(--radius-xl);
+      padding: 32px 24px 28px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 0 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .stage-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #c7c7cc;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .telemetry-bar {
+      display: flex;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .telemetry-item span {
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .controller-canvas-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .pad-svg-box {
+      width: 100%;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .pad-svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.65));
+    }
+
+    .stick-cap {
+      cursor: grab;
+      transition: filter 0.15s ease;
+    }
+
+    .stick-cap:active {
+      cursor: grabbing;
+    }
+
+    /* Live Desktop Simulator Preview inside Hero Stage */
+    .desktop-sim {
+      position: relative;
+      height: 240px;
+      background: #070709;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      text-align: left;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sim-window-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sim-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .sim-dot.r { background: #ff5f56; }
+    .sim-dot.y { background: #ffbd2e; }
+    .sim-dot.g { background: #27c93f; }
+
+    .sim-scroll-area {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      margin-top: 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 10px;
+    }
+
+    .sim-doc-lines {
+      transition: transform 0.08s linear;
+    }
+
+    .sim-line {
+      height: 10px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      margin-bottom: 10px;
+    }
+
+    .sim-line.accent {
+      background: rgba(41, 151, 255, 0.25);
+      width: 65%;
+    }
+
+    .sim-scrollbar {
+      position: absolute;
+      right: 6px;
+      top: 12px;
+      width: 4px;
+      height: 44px;
+      border-radius: 4px;
+      background: var(--accent-green);
+      box-shadow: 0 0 10px rgba(48, 209, 88, 0.5);
+      transition: top 0.08s linear;
+    }
+
+    .sim-cursor {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.8));
+    }
+
+    .sim-caption {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    /* Section Headings */
+    .section {
+      padding: 110px 0;
+    }
+
+    .section-header {
+      max-width: 720px;
+      margin-bottom: 56px;
+    }
+
+    .section-kicker {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      margin-bottom: 10px;
+      letter-spacing: 0.01em;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4.2vw, 3.25rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      font-size: 19px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      letter-spacing: -0.01em;
+    }
+
+    /* Apple Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s var(--ease-apple), border-color 0.35s ease, background 0.35s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-highlight);
+      background: var(--bg-card-hover);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 16px;
+    }
+
+    .tag-blue { background: rgba(41, 151, 255, 0.14); color: var(--accent-blue); }
+    .tag-green { background: rgba(48, 209, 88, 0.14); color: var(--accent-green); }
+    .tag-purple { background: rgba(191, 90, 242, 0.14); color: var(--accent-purple); }
+    .tag-amber { background: rgba(255, 214, 10, 0.14); color: var(--accent-amber); }
+
+    .bento-card h3 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .bento-card p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Interactive Curve Selector inside Bento Card 1 */
+    .curve-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 20px 0 16px;
+    }
+
+    .curve-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .curve-btn.active, .curve-btn:hover {
+      background: rgba(41, 151, 255, 0.2);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .curve-graph {
+      width: 100%;
+      height: 140px;
+      background: #0a0a0d;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 12px;
+    }
+
+    .big-stat {
+      font-size: clamp(2.8rem, 5vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 20px 0 10px;
+      background: linear-gradient(135deg, #ffffff 20%, #86868b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Preset Switcher Showcase */
+    .preset-tabs {
+      display: inline-flex;
+      background: #141418;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .preset-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-apple);
+    }
+
+    .preset-tab.active {
+      background: var(--text-primary);
+      color: var(--bg-pure);
+      font-weight: 600;
+    }
+
+    .mapping-table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .map-row {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .map-input {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .map-output {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(41, 151, 255, 0.14);
+      color: var(--accent-blue);
+    }
+
+    /* Code Build Terminal Block */
+    .terminal-card {
+      background: #0d0d11;
+      border: 1px solid var(--border-highlight);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-top: 24px;
+    }
+
+    .terminal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    pre.code-body {
+      padding: 20px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #e5e5ea;
+      overflow-x: auto;
+    }
+
+    .code-comment { color: #6e6e73; }
+    .code-cmd { color: #30d158; }
+    .code-flag { color: #2997ff; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 56px 0 64px;
+      color: var(--text-tertiary);
+      font-size: 12px;
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .controller-canvas-grid { grid-template-columns: 1fr; }
+      .span-7, .span-5, .span-4, .span-6 { grid-column: span 12; }
+      .bento-card { padding: 28px; }
+    }
   </style>
 </head>
 <body class="lang-zh">
-  <main class="card">
-    <div class="header">
-      <h1>Cedryu Controller</h1>
-      <div class="lang-switch" role="group" aria-label="Language switch">
-        <button class="lang-btn active" id="btn-zh" type="button">繁體中文</button>
-        <button class="lang-btn" id="btn-en" type="button">English</button>
+
+  <!-- Sticky Glass Navigation -->
+  <header class="nav-bar">
+    <div class="nav-inner">
+      <a href="#" class="nav-brand">
+        <span>Cedryu Controller</span>
+        <span class="nav-version">v0.1.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#controls"><span data-lang="zh">操控設計</span><span data-lang="en">Controls</span></a>
+        <a href="#presets"><span data-lang="zh">模式切換</span><span data-lang="en">Presets</span></a>
+        <a href="#architecture"><span data-lang="zh">系統架構</span><span data-lang="en">Architecture</span></a>
+        <a href="#license"><span data-lang="zh">開源授權</span><span data-lang="en">License</span></a>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-pill" role="group" aria-label="Language switch">
+          <button id="btn-zh" class="active" type="button">繁中</button>
+          <button id="btn-en" type="button">EN</button>
+        </div>
+        <a class="nav-cta" href="https://github.com/cedryu-dev/cedryu-controller/releases/latest">
+          <span data-lang="zh">下載</span><span data-lang="en">Download</span>
+        </a>
       </div>
     </div>
-    <div class="badges">
-      <span class="badge">Rust</span>
-      <span class="badge">Windows x64 (GNU Static)</span>
-      <span class="badge">GNU GPL-3.0-or-later</span>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>Windows x64 • GNU Static • Rust</span>
+      </div>
+
+      <h1>
+        <span data-lang="zh">精準操控，隨手即達。</span>
+        <span data-lang="en">Precision control. At your thumbs.</span>
+      </h1>
+
+      <p class="hero-sub">
+        <span data-lang="zh">將手把化為桌面級精密游標與滾輪引擎。左搖桿直覺控鼠、右搖桿順滑捲動，單一靜態執行檔，免安裝任何執行期環境。</span>
+        <span data-lang="en">Transform your gamepad into a desktop-grade cursor and scroll engine. Left Stick moves the cursor, Right Stick scrolls smoothly—packed in a zero-dependency static binary.</span>
+      </p>
+
+      <div class="hero-cta-group">
+        <a class="btn-apple-primary" href="https://github.com/cedryu-dev/cedryu-controller/releases/latest">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-lang="zh">下載 Windows x64 版 (.zip)</span>
+          <span data-lang="en">Download for Windows x64 (.zip)</span>
+        </a>
+        <a class="btn-apple-secondary" href="https://github.com/cedryu-dev/cedryu-controller">
+          <span data-lang="zh">檢視 GitHub 原始碼 ›</span>
+          <span data-lang="en">View on GitHub ›</span>
+        </a>
+      </div>
+
+      <!-- Interactive Live Controller Stage -->
+      <div class="stage-wrapper reveal">
+        <div class="stage-header">
+          <span class="stage-hint">
+            <span data-lang="zh">互動預覽：拖曳下方虛擬「左搖桿 LS」移動游標，或拖曳「右搖桿 RS」上下捲動</span>
+            <span data-lang="en">Interactive Demo: Drag Left Stick (LS) to move cursor, or Right Stick (RS) to scroll</span>
+          </span>
+          <div class="telemetry-bar">
+            <div class="telemetry-item">LS: <span id="tele-ls">0.00, 0.00</span></div>
+            <div class="telemetry-item">RS: <span id="tele-rs">0.00, 0.00</span></div>
+          </div>
+        </div>
+
+        <div class="controller-canvas-grid">
+          <!-- Vector Gamepad SVG -->
+          <div class="pad-svg-box">
+            <svg id="pad-svg" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#2c2c34"/>
+                  <stop offset="100%" stop-color="#16161b"/>
+                </linearGradient>
+                <radialGradient id="wellGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="60%" stop-color="#0a0a0d"/>
+                  <stop offset="100%" stop-color="#1c1c22"/>
+                </radialGradient>
+              </defs>
+              <!-- Controller Silhouette -->
+              <path d="M135,55 C175,45 345,45 385,55 C435,68 475,145 485,215 C492,255 462,278 432,262 C402,246 382,202 345,196 L175,196 C138,202 118,246 88,262 C58,278 28,255 35,215 C45,145 85,68 135,55 Z" fill="url(#bodyGrad)" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+              <!-- Center Touchpad / Guide -->
+              <rect x="205" y="68" width="110" height="54" rx="12" fill="#101014" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+              <circle cx="260" cy="145" r="13" fill="#18181f" stroke="rgba(41,151,255,0.5)" stroke-width="1.5"/>
+              <circle cx="260" cy="145" r="5" fill="#2997ff"/>
+
+              <!-- Left Stick Well (LS -> Cursor) -->
+              <circle cx="155" cy="128" r="38" fill="url(#wellGrad)" stroke="rgba(41,151,255,0.45)" stroke-width="2"/>
+              <text x="155" y="182" text-anchor="middle" fill="#2997ff" font-size="11" font-weight="600" font-family="system-ui">LS • CURSOR</text>
+              <g id="ls-knob" class="stick-cap" transform="translate(155, 128)">
+                <circle r="24" fill="#2997ff" fill-opacity="0.18"/>
+                <circle r="19" fill="#25252d" stroke="#2997ff" stroke-width="2.2"/>
+                <circle r="11" fill="#18181e"/>
+              </g>
+
+              <!-- D-Pad -->
+              <g transform="translate(198, 178)" fill="#1d1d24" stroke="rgba(255,255,255,0.12)" stroke-width="1.2">
+                <rect x="-8" y="-22" width="16" height="44" rx="4"/>
+                <rect x="-22" y="-8" width="44" height="16" rx="4"/>
+              </g>
+
+              <!-- Right Stick Well (RS -> Scroll) -->
+              <circle cx="322" cy="178" r="38" fill="url(#wellGrad)" stroke="rgba(48,209,88,0.45)" stroke-width="2"/>
+              <text x="322" y="232" text-anchor="middle" fill="#30d158" font-size="11" font-weight="600" font-family="system-ui">RS • SCROLL</text>
+              <g id="rs-knob" class="stick-cap" transform="translate(322, 178)">
+                <circle r="24" fill="#30d158" fill-opacity="0.18"/>
+                <circle r="19" fill="#25252d" stroke="#30d158" stroke-width="2.2"/>
+                <circle r="11" fill="#18181e"/>
+              </g>
+
+              <!-- Face Buttons (ABXY) -->
+              <g transform="translate(372, 124)" font-family="system-ui" font-size="11" font-weight="700" text-anchor="middle">
+                <circle cx="0" cy="-22" r="11" fill="#1c1c23" stroke="rgba(255,255,255,0.18)"/>
+                <text x="0" y="-18" fill="#ffd60a">Y</text>
+                <circle cx="22" cy="0" r="11" fill="#1c1c23" stroke="rgba(255,255,255,0.18)"/>
+                <text x="22" y="4" fill="#ff453a">B</text>
+                <circle cx="0" cy="22" r="11" fill="#1c1c23" stroke="rgba(255,255,255,0.18)"/>
+                <text x="0" y="26" fill="#30d158">A</text>
+                <circle cx="-22" cy="0" r="11" fill="#1c1c23" stroke="rgba(255,255,255,0.18)"/>
+                <text x="-22" y="4" fill="#2997ff">X</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Simulated Windows Desktop Response -->
+          <div class="desktop-sim" id="sim-screen">
+            <div class="sim-window-bar">
+              <span class="sim-dot r"></span>
+              <span class="sim-dot y"></span>
+              <span class="sim-dot g"></span>
+              <span style="font-size:11px;color:#86868b;margin-left:6px;">Windows Desktop Preview</span>
+            </div>
+            <div class="sim-scroll-area">
+              <div class="sim-doc-lines" id="sim-doc">
+                <div class="sim-line accent"></div>
+                <div class="sim-line" style="width:90%"></div>
+                <div class="sim-line" style="width:78%"></div>
+                <div class="sim-line accent" style="width:52%"></div>
+                <div class="sim-line" style="width:86%"></div>
+                <div class="sim-line" style="width:70%"></div>
+                <div class="sim-line" style="width:92%"></div>
+                <div class="sim-line" style="width:60%"></div>
+              </div>
+              <div class="sim-scrollbar" id="sim-bar"></div>
+              <!-- Crisp Arrow Cursor -->
+              <svg class="sim-cursor" id="sim-cursor" viewBox="0 0 24 24">
+                <path d="M4 2 L20 13 L12 15 L15 21 L12 22 L9 16 L4 20 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+              </svg>
+            </div>
+            <div class="sim-caption">
+              <span><span data-lang="zh">游標與滾輪即時響應</span><span data-lang="en">Live Cursor &amp; Scroll</span></span>
+              <button type="button" id="reset-sim" style="background:none;border:none;color:#2997ff;font-size:11px;cursor:pointer;">
+                <span data-lang="zh">重置位置</span><span data-lang="en">Reset</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <p data-lang="zh">以 Rust 開發的 Windows x64 向量控制器應用程式（Vector Controller UI），採用 <code>x86_64-pc-windows-gnu</code> 靜態連結編譯，解壓縮即可獨立執行，並採 GNU GPL-3.0 自由軟體授權釋出。</p>
-    <p data-lang="en">A Windows x64 vector controller application (Vector Controller UI) written in Rust and statically linked against <code>x86_64-pc-windows-gnu</code> for standalone portable execution under the GNU GPL-3.0 license.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="https://github.com/cedryu-dev/cedryu-controller/releases/latest">
-        <span data-lang="zh">下載最新 Windows x64 發布版 (.zip)</span>
-        <span data-lang="en">Download Latest Windows x64 (.zip)</span>
-      </a>
-      <a class="btn btn-secondary" href="https://github.com/cedryu-dev/cedryu-controller">
-        <span data-lang="zh">檢視 GitHub 原始碼</span>
-        <span data-lang="en">View Source on GitHub</span>
-      </a>
-      <a class="btn btn-secondary" href="https://github.com/cedryu-dev/cedryu-controller/blob/main/SPEC.md">
-        <span data-lang="zh">技術規格 (SPEC)</span>
-        <span data-lang="en">Specification (SPEC)</span>
-      </a>
+  </section>
+
+  <!-- Bento Grid Section -->
+  <section class="section" id="controls">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-kicker">
+          <span data-lang="zh">人體工學與響應曲線</span>
+          <span data-lang="en">Ergonomics &amp; Response</span>
+        </div>
+        <h2 class="section-title">
+          <span data-lang="zh">為桌面操作重新定義的雙搖桿分工。</span>
+          <span data-lang="en">Dual-stick ergonomics, re-engineered for the desktop.</span>
+        </h2>
+        <p class="section-desc">
+          <span data-lang="zh">符合直覺的預設配置：左手精準定位游標，右手流暢捲動長網頁與文件，無需繁瑣設定即可上手。</span>
+          <span data-lang="en">Intuitive out-of-the-box defaults: guide the pointer with your left thumb and glide through long documents with your right.</span>
+        </p>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Card 1: Left Stick Cursor + Interactive Spline Curve -->
+        <div class="bento-card span-7 reveal">
+          <span class="card-tag tag-blue">Left Stick (LS)</span>
+          <h3>
+            <span data-lang="zh">亞像素級游標加速曲線</span>
+            <span data-lang="en">Sub-pixel cursor acceleration curves</span>
+          </h3>
+          <p>
+            <span data-lang="zh">微推搖桿時精準點擊細小按鈕，推到底時高速橫越雙螢幕。支援自訂節點 Spline 曲線與可調式死區。</span>
+            <span data-lang="en">Micro-deflections deliver pinpoint accuracy on small UI targets, while full tilt sweeps across multi-monitor setups effortlessly.</span>
+          </p>
+          <div class="curve-controls">
+            <button type="button" class="curve-btn active" data-curve="precision">Precision (t^2.2)</button>
+            <button type="button" class="curve-btn" data-curve="linear">Linear (1:1)</button>
+            <button type="button" class="curve-btn" data-curve="smooth">Smooth S-Curve</button>
+          </div>
+          <svg class="curve-graph" viewBox="0 0 360 110" preserveAspectRatio="none">
+            <line x1="20" y1="95" x2="340" y2="95" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+            <line x1="20" y1="15" x2="20" y2="95" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+            <line x1="20" y1="95" x2="340" y2="15" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4 4" stroke-width="1"/>
+            <path id="curve-path" d="M20,95 C140,94 240,68 340,15" fill="none" stroke="#2997ff" stroke-width="3" stroke-linecap="round"/>
+            <circle id="curve-node-1" cx="130" cy="88" r="4.5" fill="#ffffff" stroke="#2997ff" stroke-width="2"/>
+            <circle id="curve-node-2" cx="245" cy="58" r="4.5" fill="#ffffff" stroke="#2997ff" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <!-- Card 2: Right Stick Scroll -->
+        <div class="bento-card span-5 reveal">
+          <span class="card-tag tag-green">Right Stick (RS)</span>
+          <h3>
+            <span data-lang="zh">無段比例滾輪捲動</span>
+            <span data-lang="en">Proportional smooth wheel scrolling</span>
+          </h3>
+          <p>
+            <span data-lang="zh">右搖桿上下傾角直接對應 Windows 原生滾輪增量，支援 0.2x 至 5.0x 速度調節，並同時保留十字鍵（D-Pad）上下微調備援。</span>
+            <span data-lang="en">Right stick vertical deflection maps smoothly to native Windows wheel events with 0.2x–5.0x scaling, plus D-pad fallback support.</span>
+          </p>
+          <div style="margin-top:28px;padding:18px;border-radius:16px;background:#0a0a0d;border:1px solid rgba(255,255,255,0.06);font-family:var(--font-mono);font-size:12px;color:#c7c7cc;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span style="color:#86868b;">PRIMARY</span>
+              <span style="color:#30d158;">Right Stick Y → MOUSEEVENTF_WHEEL</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:#86868b;">FALLBACK</span>
+              <span style="color:#2997ff;">D-Pad Up / Down → Step ±30</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Zero Dependencies -->
+        <div class="bento-card span-4 reveal">
+          <span class="card-tag tag-purple">GNU Static</span>
+          <div class="big-stat">0 MB</div>
+          <h3>
+            <span data-lang="zh">零外部執行期依賴</span>
+            <span data-lang="en">Zero runtime dependencies</span>
+          </h3>
+          <p>
+            <span data-lang="zh">採用 <code>x86_64-pc-windows-gnu</code> 全靜態連結編譯，解壓縮即可在任何 Windows x64 電腦直接執行。</span>
+            <span data-lang="en">Statically linked via <code>x86_64-pc-windows-gnu</code>. Extract and launch on any Windows x64 PC with zero installers.</span>
+          </p>
+        </div>
+
+        <!-- Card 4: Multi-Controller Adaptive UI -->
+        <div class="bento-card span-4 reveal">
+          <span class="card-tag tag-amber">Adaptive Styles</span>
+          <div class="big-stat">3 合 1</div>
+          <h3>
+            <span data-lang="zh">自動識別主流手把圖示</span>
+            <span data-lang="en">Xbox, PlayStation &amp; Switch Pro</span>
+          </h3>
+          <p>
+            <span data-lang="zh">自動對應 LS/RS、L3/R3 與 Switch 確認／取消鍵位配置，DualSense 觸控板亦可作為輔助滑鼠區域。</span>
+            <span data-lang="en">Automatically adapts glyph badges (LS/RS, L3/R3), Switch confirm/back swaps, and DualSense touchpad cursor support.</span>
+          </p>
+        </div>
+
+        <!-- Card 5: Dual-Layer Architecture -->
+        <div class="bento-card span-4 reveal">
+          <span class="card-tag tag-blue">Rust Architecture</span>
+          <div class="big-stat">2 層</div>
+          <h3>
+            <span data-lang="zh">核心服務與視覺代理分離</span>
+            <span data-lang="en">Core service + Agent isolation</span>
+          </h3>
+          <p>
+            <span data-lang="zh"><code>cedryu-core</code> 負責底層 HID 與系統事件輸出；<code>cedryu-agent</code> 提供即時雷達監控、曲線編輯與安全沙盒。</span>
+            <span data-lang="en"><code>cedryu-core</code> handles low-level HID &amp; output injection while <code>cedryu-agent</code> powers live radar UI and sandboxed rules.</span>
+          </p>
+        </div>
+      </div>
     </div>
-    <div class="meta">
-      <span><span data-lang="zh">授權條款：</span><span data-lang="en">License: </span><a href="https://github.com/cedryu-dev/cedryu-controller/blob/main/LICENSE">GNU GPL-3.0</a></span>
-      <span><span data-lang="zh">第三方聲明：</span><span data-lang="en">Third-Party Notices: </span><a href="https://github.com/cedryu-dev/cedryu-controller/blob/main/THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a></span>
+  </section>
+
+  <!-- Interactive Presets Section -->
+  <section class="section" id="presets" style="background: var(--bg-elevated); border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06);">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-kicker">
+          <span data-lang="zh">預設配置一覽</span>
+          <span data-lang="en">Built-in Profiles</span>
+        </div>
+        <h2 class="section-title">
+          <span data-lang="zh">一鍵切換，從日常瀏覽到遊戲直通。</span>
+          <span data-lang="en">Switch seamlessly from desktop browsing to gaming.</span>
+        </h2>
+      </div>
+
+      <div class="reveal">
+        <div class="preset-tabs" role="tablist">
+          <button type="button" class="preset-tab active" data-preset="desktop">
+            <span data-lang="zh">桌面預設 (Desktop)</span><span data-lang="en">Desktop Default</span>
+          </button>
+          <button type="button" class="preset-tab" data-preset="fps">
+            <span data-lang="zh">FPS 鍵鼠模擬</span><span data-lang="en">FPS Mode</span>
+          </button>
+          <button type="button" class="preset-tab" data-preset="passthrough">
+            <span data-lang="zh">原生手把直通</span><span data-lang="en">Gamepad Passthrough</span>
+          </button>
+        </div>
+
+        <div class="mapping-table-card" id="preset-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
     </div>
-  </main>
+  </section>
+
+  <!-- Developer Build & Architecture Section -->
+  <section class="section" id="architecture">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-kicker">
+          <span data-lang="zh">為開發者打造</span>
+          <span data-lang="en">Built for Developers</span>
+        </div>
+        <h2 class="section-title">
+          <span data-lang="zh">純淨 Rust 工作區，一行指令靜態建置。</span>
+          <span data-lang="en">Clean Rust workspace. One-command static build.</span>
+        </h2>
+        <p class="section-desc">
+          <span data-lang="zh">完整工作區包含 <code>cedryu-core</code>、<code>cedryu-agent</code>、<code>cedryu-common</code> 與 <code>cedryu-ctl</code> 命令列工具，並通過自動化 CI 與授權合規檢查。</span>
+          <span data-lang="en">Modular workspace featuring <code>cedryu-core</code>, <code>cedryu-agent</code>, <code>cedryu-common</code>, and <code>cedryu-ctl</code> CLI with automated CI &amp; license guardrails.</span>
+        </p>
+      </div>
+
+      <div class="terminal-card reveal">
+        <div class="terminal-top">
+          <span>PowerShell — Windows x64 GNU Static Build</span>
+          <button type="button" class="copy-btn" id="copy-build-btn">
+            <span data-lang="zh">複製指令</span><span data-lang="en">Copy</span>
+          </button>
+        </div>
+        <pre class="code-body" id="build-code"><span class="code-comment"># Add Windows GNU target and build standalone static binaries</span>
+<span class="code-cmd">rustup</span> target add x86_64-pc-windows-gnu
+<span class="code-flag">$env:RUSTFLAGS</span> = "-C link-arg=-static"
+<span class="code-cmd">cargo</span> build <span class="code-flag">--release --target</span> x86_64-pc-windows-gnu</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Open Source & License Section -->
+  <section class="section" id="license" style="padding-top: 20px;">
+    <div class="container">
+      <div class="bento-card span-12 reveal" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px;">
+        <div style="max-width:620px;">
+          <span class="card-tag tag-green">GNU GPL-3.0-or-later</span>
+          <h3>
+            <span data-lang="zh">完全透明的自由軟體授權與完整第三方聲明</span>
+            <span data-lang="en">100% Free Software &amp; Verified Third-Party Notices</span>
+          </h3>
+          <p>
+            <span data-lang="zh">本專案依 GNU General Public License v3.0 或更新版本釋出。所有 257 項相依套件與內嵌字型條款皆已完整收錄並隨發布壓縮檔附帶。</span>
+            <span data-lang="en">Released under GNU General Public License v3.0 or later. All 257 dependencies and embedded font licenses are verified and bundled with every release archive.</span>
+          </p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a class="btn-apple-secondary" style="font-size:14px;padding:10px 18px;" href="https://github.com/cedryu-dev/cedryu-controller/blob/main/LICENSE">LICENSE (GPL-3.0)</a>
+          <a class="btn-apple-secondary" style="font-size:14px;padding:10px 18px;" href="https://github.com/cedryu-dev/cedryu-controller/blob/main/THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a>
+          <a class="btn-apple-secondary" style="font-size:14px;padding:10px 18px;" href="https://github.com/cedryu-dev/cedryu-controller/blob/main/SPEC.md">SPEC.md</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimalist Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="color:var(--text-primary);font-weight:600;font-size:14px;margin-bottom:6px;">Cedryu Controller</div>
+          <div>
+            <span data-lang="zh">以 Rust 打造的 Windows x64 向量控制器應用程式。</span>
+            <span data-lang="en">Vector Controller UI for Windows x64, built with Rust.</span>
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/cedryu-dev/cedryu-controller/releases/latest">Releases</a>
+          <a href="https://github.com/cedryu-dev/cedryu-controller">GitHub</a>
+          <a href="https://github.com/cedryu-dev/cedryu-controller/blob/main/SPEC.md">SPEC</a>
+          <a href="https://github.com/cedryu-dev/cedryu-controller/blob/main/LICENSE">GPL-3.0</a>
+          <a href="https://github.com/cedryu-dev/cedryu-controller/blob/main/THIRD-PARTY-NOTICES.txt">Third-Party Notices</a>
+        </div>
+      </div>
+      <div>Copyright © 2026 cedryu-dev. Licensed under GNU GPL-3.0-or-later.</div>
+    </div>
+  </footer>
+
   <script>
+    // 1. Bilingual Toggle & Auto-Detection
     const btnZh = document.getElementById("btn-zh");
     const btnEn = document.getElementById("btn-en");
+    let currentLang = "zh";
+
     function setLang(lang) {
+      currentLang = lang;
       document.body.className = "lang-" + lang;
       document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
       btnZh.classList.toggle("active", lang === "zh");
       btnEn.classList.toggle("active", lang === "en");
+      renderPreset(currentPreset);
     }
+
     btnZh.addEventListener("click", () => setLang("zh"));
     btnEn.addEventListener("click", () => setLang("en"));
+
+    // 2. Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // 3. Interactive Dual-Stick Hero Demo
+    const padSvg = document.getElementById("pad-svg");
+    const lsKnob = document.getElementById("ls-knob");
+    const rsKnob = document.getElementById("rs-knob");
+    const teleLs = document.getElementById("tele-ls");
+    const teleRs = document.getElementById("tele-rs");
+    const simCursor = document.getElementById("sim-cursor");
+    const simDoc = document.getElementById("sim-doc");
+    const simBar = document.getElementById("sim-bar");
+    const resetSimBtn = document.getElementById("reset-sim");
+
+    const sticks = {
+      ls: { el: lsKnob, cx: 155, cy: 128, maxR: 20, x: 0, y: 0 },
+      rs: { el: rsKnob, cx: 322, cy: 178, maxR: 20, x: 0, y: 0 }
+    };
+
+    let activeStick = null;
+    let cursorPos = { x: 50, y: 50 }; // percent
+    let scrollOffset = 0; // px
+
+    function clientToSvg(clientX, clientY) {
+      const rect = padSvg.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * 520,
+        y: ((clientY - rect.top) / rect.height) * 300
+      };
+    }
+
+    function bindStickDrag(key) {
+      const s = sticks[key];
+      s.el.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        activeStick = key;
+        s.el.setPointerCapture(e.pointerId);
+      });
+      s.el.addEventListener("pointermove", (e) => {
+        if (activeStick !== key) return;
+        const pt = clientToSvg(e.clientX, e.clientY);
+        let dx = pt.x - s.cx;
+        let dy = pt.y - s.cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > s.maxR) {
+          dx = (dx / dist) * s.maxR;
+          dy = (dy / dist) * s.maxR;
+        }
+        s.el.setAttribute("transform", `translate(${s.cx + dx}, ${s.cy + dy})`);
+        s.x = dx / s.maxR;
+        s.y = -dy / s.maxR;
+      });
+      const release = () => {
+        if (activeStick !== key) return;
+        activeStick = null;
+        s.x = 0;
+        s.y = 0;
+        s.el.setAttribute("transform", `translate(${s.cx}, ${s.cy})`);
+      };
+      s.el.addEventListener("pointerup", release);
+      s.el.addEventListener("pointercancel", release);
+    }
+
+    bindStickDrag("ls");
+    bindStickDrag("rs");
+
+    resetSimBtn.addEventListener("click", () => {
+      cursorPos = { x: 50, y: 50 };
+      scrollOffset = 0;
+    });
+
+    function animateDemo() {
+      // LS moves cursor
+      if (Math.abs(sticks.ls.x) > 0.05 || Math.abs(sticks.ls.y) > 0.05) {
+        cursorPos.x = Math.max(8, Math.min(92, cursorPos.x + sticks.ls.x * 1.6));
+        cursorPos.y = Math.max(10, Math.min(90, cursorPos.y - sticks.ls.y * 1.6));
+      }
+      // RS scrolls document
+      if (Math.abs(sticks.rs.y) > 0.05) {
+        scrollOffset = Math.max(-70, Math.min(0, scrollOffset + sticks.rs.y * 2.4));
+      }
+
+      teleLs.textContent = `${sticks.ls.x.toFixed(2)}, ${sticks.ls.y.toFixed(2)}`;
+      teleRs.textContent = `${sticks.rs.x.toFixed(2)}, ${sticks.rs.y.toFixed(2)}`;
+      simCursor.style.left = `${cursorPos.x}%`;
+      simCursor.style.top = `${cursorPos.y}%`;
+      simDoc.style.transform = `translateY(${scrollOffset}px)`;
+      const barTop = 12 + (-scrollOffset / 70) * 115;
+      simBar.style.top = `${barTop}px`;
+
+      requestAnimationFrame(animateDemo);
+    }
+    requestAnimationFrame(animateDemo);
+
+    // 4. Interactive Response Curve Switcher
+    const curveData = {
+      precision: {
+        d: "M20,95 C140,94 240,68 340,15",
+        n1: [130, 88],
+        n2: [245, 58]
+      },
+      linear: {
+        d: "M20,95 L340,15",
+        n1: [126, 68],
+        n2: [233, 42]
+      },
+      smooth: {
+        d: "M20,95 C120,95 220,15 340,15",
+        n1: [130, 78],
+        n2: [230, 32]
+      }
+    };
+
+    document.querySelectorAll(".curve-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".curve-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cfg = curveData[btn.dataset.curve];
+        document.getElementById("curve-path").setAttribute("d", cfg.d);
+        document.getElementById("curve-node-1").setAttribute("cx", cfg.n1[0]);
+        document.getElementById("curve-node-1").setAttribute("cy", cfg.n1[1]);
+        document.getElementById("curve-node-2").setAttribute("cx", cfg.n2[0]);
+        document.getElementById("curve-node-2").setAttribute("cy", cfg.n2[1]);
+      });
+    });
+
+    // 5. Preset Mapping Switcher
+    const presets = {
+      desktop: [
+        { inZh: "左搖桿 (LS)", inEn: "Left Stick (LS)", out: "Cursor Move" },
+        { inZh: "右搖桿 (RS)", inEn: "Right Stick (RS)", out: "Scroll Wheel" },
+        { inZh: "RT / LT 扳機", inEn: "RT / LT Triggers", out: "Left / Right Click" },
+        { inZh: "West (X / □)", inEn: "West (X / □)", out: "Middle Click" },
+        { inZh: "South / East", inEn: "South / East", out: "Enter / Esc" },
+        { inZh: "LB / RB 肩鍵", inEn: "LB / RB Bumpers", out: "Browser Back / Forward" },
+        { inZh: "十字鍵 (D-Pad)", inEn: "D-Pad", out: "Arrow Keys + Scroll Fallback" },
+        { inZh: "View / Home / Menu", inEn: "View / Home / Menu", out: "Alt+Tab / Win / Esc" }
+      ],
+      fps: [
+        { inZh: "左搖桿 (LS)", inEn: "Left Stick (LS)", out: "WASD Movement" },
+        { inZh: "右搖桿 (RS)", inEn: "Right Stick (RS)", out: "Cursor / Aim Move" },
+        { inZh: "RT / LT 扳機", inEn: "RT / LT Triggers", out: "Fire (LMB) / ADS (RMB)" },
+        { inZh: "South (A / ×)", inEn: "South (A / ×)", out: "Space (Jump)" },
+        { inZh: "East (B / ○)", inEn: "East (B / ○)", out: "Ctrl (Crouch)" },
+        { inZh: "West (X / □)", inEn: "West (X / □)", out: "R (Reload)" }
+      ],
+      passthrough: [
+        { inZh: "左搖桿 (LS)", inEn: "Left Stick (LS)", out: "Gamepad Left Stick" },
+        { inZh: "右搖桿 (RS)", inEn: "Right Stick (RS)", out: "Gamepad Right Stick" },
+        { inZh: "RT / LT 扳機", inEn: "RT / LT Triggers", out: "Analog Triggers" },
+        { inZh: "Touchpad 觸控板", inEn: "Touchpad", out: "Cursor Move" },
+        { inZh: "A / B / X / Y", inEn: "A / B / X / Y", out: "Native Face Buttons" },
+        { inZh: "D-Pad 十字鍵", inEn: "D-Pad", out: "Native D-Pad" }
+      ]
+    };
+
+    let currentPreset = "desktop";
+    const presetGrid = document.getElementById("preset-grid");
+
+    function renderPreset(name) {
+      currentPreset = name;
+      const list = presets[name] || presets.desktop;
+      presetGrid.innerHTML = list.map((item) => `
+        <div class="map-row">
+          <span class="map-input">${currentLang === "zh" ? item.inZh : item.inEn}</span>
+          <span class="map-output">${item.out}</span>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll(".preset-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".preset-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        renderPreset(tab.dataset.preset);
+      });
+    });
+
+    // 6. Copy Build Command
+    const copyBtn = document.getElementById("copy-build-btn");
+    copyBtn.addEventListener("click", async () => {
+      const raw = `rustup target add x86_64-pc-windows-gnu
+$env:RUSTFLAGS = "-C link-arg=-static"
+cargo build --release --target x86_64-pc-windows-gnu`;
+      try {
+        await navigator.clipboard.writeText(raw);
+        copyBtn.textContent = currentLang === "zh" ? "已複製 ✓" : "Copied ✓";
+        setTimeout(() => {
+          copyBtn.textContent = currentLang === "zh" ? "複製指令" : "Copy";
+        }, 1800);
+      } catch (_) {}
+    });
+
+    // Init Language & Render
     if (navigator.language && !navigator.language.toLowerCase().startsWith("zh")) {
       setLang("en");
+    } else {
+      setLang("zh");
     }
   </script>
 </body>
