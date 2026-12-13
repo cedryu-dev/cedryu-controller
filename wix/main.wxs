@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product
+    Id="*"
+    Name="Cedryu Controller"
+    UpgradeCode="9A2D4F1B-8B7C-4D3E-A123-7B9E5C1D2010"
+    Manufacturer="Cedryu Controller Contributors"
+    Language="1033"
+    Codepage="1252"
+    Version="0.1.0">
+
+    <Package
+      Id="*"
+      Keywords="Installer"
+      Description="Cedryu Controller v0.1.0 Installer"
+      Manufacturer="Cedryu Controller Contributors"
+      InstallerVersion="450"
+      Languages="1033"
+      Compressed="yes"
+      SummaryCodepage="1252"
+      Platform="x64" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Cedryu Controller is already installed." />
+    <Media Id="1" Cabinet="cedryu.cab" EmbedCab="yes" DiskPrompt="CD-ROM #1" />
+    <Property Id="DiskPrompt" Value="Cedryu Controller Installation" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="APPLICATIONFOLDER" Name="Cedryu Controller">
+          <Directory Id="BinDir" Name="bin">
+            <Component Id="CedryuCoreBin" Guid="*">
+              <File
+                Id="CedryuCoreExe"
+                Name="cedryu-core.exe"
+                Source="$(var.CargoTargetBinDir)\cedryu-core.exe"
+                KeyPath="yes" />
+              <ServiceInstall
+                Id="CedryuCoreServiceInstall"
+                Type="ownProcess"
+                Vital="yes"
+                Name="CedryuControllerCore"
+                DisplayName="Cedryu Controller Core Service"
+                Description="Privileged hardware input and virtual controller service for Cedryu Controller"
+                Arguments="--service"
+                Start="auto"
+                Account="LocalSystem"
+                ErrorControl="normal" />
+              <ServiceControl
+                Id="CedryuCoreServiceControl"
+                Start="install"
+                Stop="both"
+                Remove="uninstall"
+                Name="CedryuControllerCore"
+                Wait="yes" />
+            </Component>
+            <Component Id="CedryuAgentBin" Guid="*">
+              <File
+                Id="CedryuAgentExe"
+                Name="cedryu-agent.exe"
+                Source="$(var.CargoTargetBinDir)\cedryu-agent.exe"
+                KeyPath="yes" />
+            </Component>
+            <Component Id="CedryuCtlBin" Guid="*">
+              <File
+                Id="CedryuCtlExe"
+                Name="cedryu-ctl.exe"
+                Source="$(var.CargoTargetBinDir)\cedryu-ctl.exe"
+                KeyPath="yes" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="ProductFeature" Title="Cedryu Controller" Level="1">
+      <ComponentRef Id="CedryuCoreBin" />
+      <ComponentRef Id="CedryuAgentBin" />
+      <ComponentRef Id="CedryuCtlBin" />
+    </Feature>
+  </Product>
+</Wix>

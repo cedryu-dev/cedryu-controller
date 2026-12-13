@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cedryu Controller
+Comment=Cross-platform Gamepad Mapper
+Exec=cedryu-agent
+Icon=cedryu-controller
+Terminal=false
+Categories=Utility;Game;

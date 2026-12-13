@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/cedryu-common",
+    "crates/cedryu-core",
+    "crates/cedryu-agent",
+    "crates/cedryu-ctl",
+]
+
+[workspace.package]
+version = "0.1.0-Mater"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+cedryu-common = { path = "crates/cedryu-common" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
+clap = { version = "4", features = ["derive"] }
+rhai = "1"
+eframe = "0.29"
+tray-icon = "0.19"
+ureq = "2"
+winresource = "0.1"

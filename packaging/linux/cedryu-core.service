@@ -1,0 +1,35 @@
+﻿[Unit]
+Description=Cedryu Controller Core Service (v0.1.0)
+After=systemd-udevd.service bluetooth.service
+Wants=bluetooth.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/cedryu-core
+Restart=on-failure
+RestartSec=2
+
+# Hardening (Zero network, zero shell/exec outside binary, minimal device access)
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+MemoryDenyWriteExecute=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+DevicePolicy=closed
+DeviceAllow=/dev/uinput rw
+DeviceAllow=char-hidraw r
+RuntimeDirectory=cedryu-controller
+RuntimeDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

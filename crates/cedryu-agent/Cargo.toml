@@ -1,0 +1,32 @@
+[package]
+name = "cedryu-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unprivileged user-space GUI, tray, action engine, window watcher, and sandboxed Rhai engine for Cedryu Controller"
+
+[dependencies]
+cedryu-common.workspace = true
+eframe.workspace = true
+hidapi = "2.6.7"
+rhai.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tray-icon.workspace = true
+ureq.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+winresource.workspace = true

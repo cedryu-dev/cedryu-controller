@@ -1,0 +1,181 @@
+{
+  "name": "Default",
+  "controller_style": "SwitchPro",
+  "bindings": {
+    "Lt": {
+      "category": "Mouse",
+      "value": "Right Click",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "Lb": {
+      "category": "Keyboard",
+      "value": "Browser Back",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "Rt": {
+      "category": "Mouse",
+      "value": "Left Click",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "Rb": {
+      "category": "Keyboard",
+      "value": "Browser Forward",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "DpadUp": {
+      "category": "Keyboard",
+      "value": "Up Arrow",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "DpadDown": {
+      "category": "Keyboard",
+      "value": "Down Arrow",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "DpadLeft": {
+      "category": "Keyboard",
+      "value": "Left Arrow",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "DpadRight": {
+      "category": "Keyboard",
+      "value": "Right Arrow",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "LStick": {
+      "category": "Mouse",
+      "value": "Scroll Wheel",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "RStick": {
+      "category": "Mouse",
+      "value": "Cursor Move",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "View": {
+      "category": "Keyboard",
+      "value": "Alt + Tab",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "Home": {
+      "category": "Keyboard",
+      "value": "Win",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "Menu": {
+      "category": "Keyboard",
+      "value": "Esc",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "Touchpad": {
+      "category": "Mouse",
+      "value": "Cursor Move",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "South": {
+      "category": "Keyboard",
+      "value": "Enter",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "East": {
+      "category": "Keyboard",
+      "value": "Backspace",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "West": {
+      "category": "Mouse",
+      "value": "Middle Click",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    },
+    "North": {
+      "category": "Keyboard",
+      "value": "Space",
+      "turbo": false,
+      "turbo_hz": 15,
+      "toggle": false
+    }
+  },
+  "lt_trigger": {
+    "soft_pull_threshold": 0.3,
+    "full_pull_threshold": 0.9,
+    "hair_trigger": false,
+    "full_pull_action": "Left Click",
+    "adaptive_mode": "Off",
+    "start_pos": 40,
+    "end_pos": 160,
+    "force": 180,
+    "frequency": 30
+  },
+  "rt_trigger": {
+    "soft_pull_threshold": 0.3,
+    "full_pull_threshold": 0.9,
+    "hair_trigger": false,
+    "full_pull_action": "Left Click",
+    "adaptive_mode": "Off",
+    "start_pos": 40,
+    "end_pos": 160,
+    "force": 180,
+    "frequency": 30
+  },
+  "xbox_fb": {
+    "grip_left": 200,
+    "grip_right": 150,
+    "trigger_left": 160,
+    "trigger_right": 160,
+    "guide_led_brightness": 80
+  },
+  "ps_fb": {
+    "haptic_left": 190,
+    "haptic_right": 145,
+    "haptic_gain": 1.0,
+    "lightbar_rgb": [
+      47,
+      118,
+      246
+    ],
+    "lightbar_brightness": 1.0,
+    "player_led": 1
+  },
+  "switch_fb": {
+    "left_amp": 180,
+    "left_freq_hz": 160,
+    "right_amp": 150,
+    "right_freq_hz": 320,
+    "home_led_brightness": 100,
+    "player_led": 2
+  }
+}

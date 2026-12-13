@@ -1,0 +1,9 @@
+﻿PackageIdentifier: CedryuController.CedryuController
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: Cedryu Controller Contributors
+PackageName: Cedryu Controller
+License: Apache-2.0
+ShortDescription: Privileged-separated gamepad-to-desktop & virtual controller remapper with boot-time mouse-less rescue mode.
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
