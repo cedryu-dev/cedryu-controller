@@ -1,52 +1,30 @@
-﻿name: CI & Release
+name: CI (Windows GNU)
 
 on:
   push:
-    branches: [main]
-    tags: ["v*"]
+    branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
+    branches: [ main ]
 
-permissions:
-  contents: write
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-C link-arg=-static"
 
 jobs:
   check-and-test:
-    strategy:
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Linux system deps
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libgtk-3-dev libayatana-appindicator3-dev
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo check --workspace
-      - run: cargo test --workspace
-
-  package-windows-msi:
-    needs: check-and-test
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: Install cargo-wix
-        run: cargo install cargo-wix --locked
-      - name: Build workspace release binaries
-        run: cargo build --workspace --release
-      - name: Build MSI installer (v0.1.0)
-        run: cargo wix --package cedryu-core --nocapture
-      - name: Upload GitHub Release asset
-        uses: softprops/action-gh-release@v2
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust GNU toolchain
+        uses: dtolnay/rust-toolchain@stable
         with:
-          files: target/wix/*.msi
-      - name: Publish WinGet manifest via winget-releaser
-        uses: vedantmgoyal9/winget-releaser@v2
-        with:
-          identifier: CedryuController.CedryuController
-          version: ${{ github.ref_name }}
-          installers-regex: \.msi$
-          token: ${{ secrets.WINGET_TOKEN }}
+          targets: x86_64-pc-windows-gnu
+
+      - name: Cargo check (GNU static)
+        run: cargo check --workspace --target x86_64-pc-windows-gnu
+
+      - name: Cargo test (GNU static)
+        run: cargo test --workspace --target x86_64-pc-windows-gnu

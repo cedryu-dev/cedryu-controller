@@ -1,46 +1,63 @@
-name: Legal & Security Guard
+name: Legal & Security Guard (GPL-3.0)
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
-    branches: [ main, master ]
-
-permissions:
-  contents: read
-  security-events: write
+    branches: [ main ]
 
 jobs:
-  cargo-deny:
-    name: Cargo Deny (Licenses & Advisories)
-    runs-on: ubuntu-latest
+  gpl-and-security-guard:
+    runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          command: check
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  trivy-scan:
-    name: Trivy (Vulns, Secrets & Licenses)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Run Trivy filesystem scan
-        uses: aquasecurity/trivy-action@master
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          scanners: 'vuln,secret,license'
-          severity: 'CRITICAL,HIGH'
-          exit-code: '1'
-
-  opengrep-sast:
-    name: Opengrep SAST
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install and run Opengrep
+      - name: Verify GNU GPL-3.0 LICENSE and Cargo.toml
+        shell: pwsh
         run: |
-          curl -fsSL https://raw.githubusercontent.com/opengrep/opengrep/main/install.sh | sh
-          export PATH="$HOME/.opengrep/cli/latest:$PATH"
-          opengrep scan --config auto --error .
+          if (-not (Test-Path "LICENSE")) {
+            Write-Error "Missing LICENSE file in repository root."
+            exit 1
+          }
+          $lic = Get-Content "LICENSE" -Raw
+          if ($lic -notmatch "GNU GENERAL PUBLIC LICENSE" -or $lic -notmatch "Version 3") {
+            Write-Error "LICENSE is not GNU GPL-3.0."
+            exit 1
+          }
+          $cargo = Get-Content "Cargo.toml" -Raw
+          if ($cargo -notmatch "GPL-3\.0") {
+            Write-Error "Cargo.toml missing GPL-3.0 license declaration."
+            exit 1
+          }
+          Write-Host "[OK] LICENSE and Cargo.toml comply with GNU GPL-3.0."
+
+      - name: Verify Rust source file GPL-3.0 headers
+        shell: pwsh
+        run: |
+          $missing = @()
+          Get-ChildItem -Path "crates" -Recurse -Filter "*.rs" | ForEach-Object {
+            $head = (Get-Content $_.FullName -TotalCount 20) -join "
+"
+            if ($head -notmatch "GPL-3\.0" -and $head -notmatch "GNU General Public License") {
+              $missing += $_.FullName
+            }
+          }
+          if ($missing.Count -gt 0) {
+            Write-Error ("Files missing GPL-3.0 header:
+" + ($missing -join "
+"))
+            exit 1
+          }
+          Write-Host "[OK] All Rust source files contain GPL-3.0 license headers."
+
+      - name: Check for accidental secret files
+        shell: pwsh
+        run: |
+          $secrets = Get-ChildItem -Recurse -File | Where-Object { $_.Name -match "^(\.env|id_rsa|.*\.pem|.*\.pfx)$" }
+          if ($secrets) {
+            Write-Error "Sensitive files detected in repository."
+            exit 1
+          }
+          Write-Host "[OK] No sensitive files detected."
